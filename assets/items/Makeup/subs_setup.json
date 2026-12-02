@@ -1,4 +1,10 @@
 {
+  "CMDoubleEyelid": [
+    { "bundle": "double_eyelid01", "icon": "demo_double_eyelid_01.png", "name": "01自然" },
+    { "bundle": "double_eyelid02", "icon": "demo_double_eyelid_02.png", "name": "02开扇" },
+    { "bundle": "double_eyelid03", "icon": "demo_double_eyelid_03.png", "name": "03新月" },
+    { "bundle": "double_eyelid04", "icon": "demo_double_eyelid_04.png", "name": "04平扇" }
+  ],
   "CMEyeBrow": [
     {
       "bundle": "mu_style_eyebrow_01",
