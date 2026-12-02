@@ -9,8 +9,9 @@
 
 #define MAX_PATH_LENGTH 1024  
 #define MAX_BEAUTYFACEPARAMTER 14
-#define MAX_FACESHAPEPARAMTER 28
-#define MAX_BODY_SHAPE_PARAM  8
+#define MAX_FILTER_PARAM 15
+#define MAX_FACESHAPEPARAMTER 33
+#define MAX_BODY_SHAPE_PARAM  10
 #define MAX_GREEN_SCREEN_PARAM 3
 #define MAX_STYLE_RECOMMENDATION_PARAM 2 //13
 
@@ -176,6 +177,8 @@ struct StyleRecommendationParam {
 	float mFacialPlumpLevel = 0.f;
 	float mEyePupilLevelDefault = 0.f;
 	float mEyePupilLevel = 0.f;
+	int mFaceSlimTypeDefault = 0;
+	int mFaceSlimType = 0;
 	int mMakeUpIntensity;
 	int mFilterLevel;
 	int mBeautyFilterIdx = -1;
@@ -278,7 +281,8 @@ public:
 	static float mFacialPlumpLevel;
 	static float mEyePupilLevel;
 	static float mFaceShapeLevel[MAX_FACESHAPEPARAMTER];
-	static float mFilterLevel[10];
+	static int mFaceSlimType;
+	static float mFilterLevel[MAX_FILTER_PARAM];
 	static float mMakeupLevel[10];
 	static float mBodyShapeLevel[MAX_BODY_SHAPE_PARAM];
 	static float mBreastStrengthLevel;
@@ -321,8 +325,11 @@ const string g_faceShapeParamName[MAX_FACESHAPEPARAMTER] = {
 	"intensity_lip_thick", "cheek_v", "cheek_narrow_mode2", "cheek_short", "cheek_small_mode2",
 	"custom_warp_small_head", "intensity_cheekbones", "intensity_lower_jaw", "intensity_eye_height",
 	"intensity_canthus", "custom_warp_eye_outter", "intensity_eye_lid", "intensity_eye_space", "intensity_eye_rotate",
-	"intensity_long_nose", "intensity_philtrum", "intensity_smile", "intensity_brow_height", "intensity_brow_space", "intensity_brow_thick"
+	"intensity_long_nose", "intensity_philtrum", "intensity_smile", "intensity_brow_height", "intensity_brow_space", "intensity_brow_thick",
+	"custom_warp_face_lift", "custom_warp_mouth_width", "custom_warp_nose_bridge", "custom_warp_nose_tip", "intensity_lip_pout"
 };
+
+const char* const g_faceSlimParamName[] = { "cheek_thinning_mode2", "cheek_long", "cheek_circle", "cheek_oval" };
 
 // 0: 0.0 -> 1.0, 1: -50 -> 50 in UI (converted to 0.0 -> 1.0 for the bundle).
 #define FACE_SHAPE_SHOW_FLAG_NORMAL (0)
@@ -331,7 +338,8 @@ const string g_faceShapeParamName[MAX_FACESHAPEPARAMTER] = {
 const int g_faceShapeParamShowFlag[MAX_FACESHAPEPARAMTER] = {
 	0, 0, 0, 1, 1, 0, 1, 1, 1, 0,
 	0, 0, 0, 0, 0, 0, 1, 1, 1, 0,
-	0, 1, 1, 1, 0, 1, 1, 1
+	0, 1, 1, 1, 0, 1, 1, 1,
+	0, 1, 1, 1, 0
 };
 
 #define BODY_SHAPE_SHOW_FLAG_NORMAL (0)
@@ -339,10 +347,11 @@ const int g_faceShapeParamShowFlag[MAX_FACESHAPEPARAMTER] = {
 
 const string g_bodyShapeParamName[MAX_BODY_SHAPE_PARAM] = {
 	"BodySlimStrength", "LegSlimStrength", "WaistSlimStrength", "SwanNeckStrength",
-	"ShoulderSlimStrength", "HipSlimStrength", "HeadSlim", "LegSlim"
+	"ShoulderSlimStrength", "HipSlimStrength", "HeadSlim", "LegSlim",
+	"ArmSlimStrength", "StraightShoulderStrength"
 };
 
-const int g_bodyShapeParamShowFlag[MAX_BODY_SHAPE_PARAM] = { 0, 0, 0, 0, 1, 0, 0, 0 };
+const int g_bodyShapeParamShowFlag[MAX_BODY_SHAPE_PARAM] = { 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 };
 /////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////

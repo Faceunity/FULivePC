@@ -192,6 +192,14 @@ public:
 private:
 
 };
+class CMDoubleEyelid :public CMEyeLashWocan
+{
+	Declare_FUObject(CMDoubleEyelid, CMEyeLashWocan);
+public:
+	virtual std::string GetDescName() const override { return "双眼皮"; }
+	virtual void SetIntensity() override;
+};
+
 class CMEyeLiner :public CMBasePage, public CMNormalNode
 {
 	Declare_FUObject(CMEyeLiner, CMBasePage);

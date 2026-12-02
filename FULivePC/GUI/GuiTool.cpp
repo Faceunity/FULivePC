@@ -114,6 +114,14 @@ namespace gui_tool
 		{
 			tempSRP.mEyePupilLevel = obj["EyePupilLevel"].GetFloat();
 		}
+		if (obj.HasMember("FaceSlimTypeDefault") && obj["FaceSlimTypeDefault"].IsInt()) {
+			int type = obj["FaceSlimTypeDefault"].GetInt();
+			tempSRP.mFaceSlimTypeDefault = type >= 0 && type < 4 ? type : 0;
+		}
+		if (obj.HasMember("FaceSlimType") && obj["FaceSlimType"].IsInt()) {
+			int type = obj["FaceSlimType"].GetInt();
+			tempSRP.mFaceSlimType = type >= 0 && type < 4 ? type : 0;
+		}
 		return true;
 	}
 
@@ -212,6 +220,10 @@ namespace gui_tool
 			writer.Double(srp.mEyePupilLevelDefault);
 			writer.Key("EyePupilLevel");
 			writer.Double(srp.mEyePupilLevel);
+			writer.Key("FaceSlimTypeDefault");
+			writer.Int(srp.mFaceSlimTypeDefault);
+			writer.Key("FaceSlimType");
+			writer.Int(srp.mFaceSlimType);
 			writer.EndObject();
 			writer.EndArray();
 		}
@@ -724,6 +736,7 @@ namespace gui_tool
 		tempSRP.mBodyBlurLevel = UIBridge::mBodyBlurLevel;
 		tempSRP.mFacialPlumpLevel = UIBridge::mFacialPlumpLevel;
 		tempSRP.mEyePupilLevel = UIBridge::mEyePupilLevel;
+		tempSRP.mFaceSlimType = UIBridge::mFaceSlimType;
 		UIBridge::mStyleParamList.at(UIBridge::mStyleRecommendationIndex) = tempSRP;
 
 		rapidjson::StringBuffer buf;
@@ -781,6 +794,10 @@ namespace gui_tool
 			writer.Double(srp.mEyePupilLevelDefault);
 			writer.Key("EyePupilLevel");
 			writer.Double(srp.mEyePupilLevel);
+			writer.Key("FaceSlimTypeDefault");
+			writer.Int(srp.mFaceSlimTypeDefault);
+			writer.Key("FaceSlimType");
+			writer.Int(srp.mFaceSlimType);
 			writer.EndObject();
 			writer.EndArray();
 		}
@@ -813,6 +830,7 @@ namespace gui_tool
 		UIBridge::mBodyBlurLevel = tempSRP.mBodyBlurLevel;
 		UIBridge::mFacialPlumpLevel = tempSRP.mFacialPlumpLevel;
 		UIBridge::mEyePupilLevel = tempSRP.mEyePupilLevel;
+		UIBridge::mFaceSlimType = tempSRP.mFaceSlimType;
 		if (tempSRP.mBeautyFilterIdx >= 0) {
 			UIBridge::m_curFilterIdx = tempSRP.mBeautyFilterIdx;
 			UIBridge::mFilterLevel[tempSRP.mBeautyFilterIdx] = float(tempSRP.mBeautyFilterLevel);
@@ -850,6 +868,8 @@ namespace gui_tool
 		}
 		tempSRP.mEyePupilLevel = tempSRP.mEyePupilLevelDefault;
 		UIBridge::mEyePupilLevel = tempSRP.mEyePupilLevelDefault;
+		tempSRP.mFaceSlimType = tempSRP.mFaceSlimTypeDefault;
+		UIBridge::mFaceSlimType = tempSRP.mFaceSlimTypeDefault;
 		UIBridge::mStyleParamList.at(UIBridge::mStyleRecommendationIndex) = tempSRP;
 	}
 

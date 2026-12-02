@@ -46,6 +46,7 @@ int UIBridge::customMakeupIndex = 0;
 vector<string> UIBridge::categoryBundles[BundleCategory::Count];
 int UIBridge::lastMaxFace = 4;
 int UIBridge::faceType = 0;
+int UIBridge::mFaceSlimType = 0;
 
 bool UIBridge::showItemSelectWindow = false;
 bool UIBridge::showItemTipsWindow = false;
@@ -82,7 +83,7 @@ float UIBridge::mFacialPlumpLevel = 0.0f;
 float UIBridge::mEyePupilLevel = 0.0f;
 
 float UIBridge::mFaceShapeLevel[MAX_FACESHAPEPARAMTER] = { 0.0f };
-float UIBridge::mFilterLevel[10] = { 40,40,40,40,40, 40,40,40,40,40 };
+float UIBridge::mFilterLevel[MAX_FILTER_PARAM] = { 40,40,40,40,40, 40,40,40,40,40, 40,40,40,40,40 };
 float UIBridge::mMakeupLevel[10] = { 100,100,100,100,100, 100,100,100,100,100 };
 float UIBridge::mBodyShapeLevel[MAX_BODY_SHAPE_PARAM] = { 0.0f };
 float UIBridge::mBreastStrengthLevel = 0.0f;

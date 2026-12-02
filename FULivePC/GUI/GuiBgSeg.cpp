@@ -9,6 +9,7 @@
 #include <iostream>
 #include <string>
 #include <regex>
+#include <algorithm>
 
 #include "GuiBgSeg.h"
 #include "UIBridge.h"
@@ -163,6 +164,8 @@ void GUIBgSeg::SaveUserConfig() {
 void GUIBgSeg::LoadResource()
 {
 	UIBridge::FindAllBundle(gBundlePath[BundleCategory::BackgroundSegmentation], mVecBundleName);
+	auto blur = std::find(mVecBundleName.begin(), mVecBundleName.end(), "background_blur.bundle");
+	if (blur != mVecBundleName.end()) std::rotate(mVecBundleName.begin(), blur, blur + 1);
 	mIsUserConfigOK = LoadUserConfig();
 }
 
@@ -242,6 +245,7 @@ void GUIBgSeg::ShowBgSegPannel(NamaExampleNameSpace::Nama* nama) {
 	}
 
 
+	const bool hasBlur = !mVecBundleName.empty() && mVecBundleName.front() == "background_blur.bundle";
 	for (int i = 0; i < loopCnt; i++)
 	{
 		ImGui::PushID(i);
@@ -267,7 +271,7 @@ void GUIBgSeg::ShowBgSegPannel(NamaExampleNameSpace::Nama* nama) {
 
 			continue;
 		}
-		else if (i == 1 && mIsUserConfigOK) /* 用户素材截图 */
+		else if (i == (hasBlur ? 2 : 1) && mIsUserConfigOK) /* 用户素材截图 */
 		{
 			itemName = BGSEG_CUSTOM_NAME;
 			itemPath = g_assetDir + BGSEG_CUSTOM_NAME;
@@ -277,11 +281,14 @@ void GUIBgSeg::ShowBgSegPannel(NamaExampleNameSpace::Nama* nama) {
 		}
 		else
 		{
-			int index = mIsUserConfigOK ? i - 2 : i - 1;
+			int index = hasBlur && i == 1 ? 0 : (mIsUserConfigOK ? i - 2 : i - 1);
 			itemName = mVecBundleName[index];
 			itemPath = gBundlePath[UIBridge::bundleCategory] + "/" + itemName;
 
 			string iconName = itemName.substr(0, itemName.find_last_of('.'));
+			if (itemName == "background_blur.bundle") {
+				iconName += UIBridge::mCurRenderItemName == itemName ? "_open" : "_close";
+			}
 			tex = Texture::createTextureFromFile(iconName + ".png", false);
 		}
 
@@ -293,7 +300,7 @@ void GUIBgSeg::ShowBgSegPannel(NamaExampleNameSpace::Nama* nama) {
 
 		bool buttonClick;
 
-		if (mIsSelectBgSegFileOK) {
+		if (mIsSelectBgSegFileOK && itemName == BGSEG_CUSTOM_NAME) {
 			mIsSelectBgSegFileOK = false;
 			UIBridge::m_curRenderItem = -1;
 			UIBridge::mCurRenderItemName = "NONE";

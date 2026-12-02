@@ -181,7 +181,7 @@ namespace NamaExampleNameSpace
 		int mModuleCode, mModuleCode1;
 		FURect gsPreviewRect;
 	
-		static std::string mFilters[10];
+		static std::string mFilters[15];
 		std::map<std::string, int> mBundlesMap;
 		std::unordered_map<std::string, std::vector<MakeupParam> > mMakeupsMap;
 		std::shared_ptr<FuController> m_Controller;
