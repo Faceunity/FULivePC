@@ -544,6 +544,13 @@ void CMEyeLashWocan::SetIntensity()
 	m_pNama->SetCMDouble("makeup_intensity_wocan", m_fIntensity / 100);
 }
 
+Implement_FUObject(CMDoubleEyelid);
+
+void CMDoubleEyelid::SetIntensity()
+{
+	m_pNama->SetCMDouble("makeup_intensity_double_eyelid", m_fIntensity / 100);
+}
+
 //////////////////////////////////////////////////////////
 Implement_FUObject(CMEyeLiner);
 
@@ -1313,14 +1320,13 @@ void GUICustomMakeup::Draw(Nama * pNama)
 	ImGui::Dummy(ImVec2(10, 20));
 	int pageIndex = -1;
 	bool defaultSelect = false;
-	for (auto & data : m_pages)
+	const char* pageOrder[] = { "CMBlush", "CMContour", "CMEyeBrow", "CMEyeLash", "CMEyeLashWocan", "CMEyeLiner", "CMEyePupil", "CMEyeShadow", "CMDoubleEyelid", "CMFoundation", "CMHighLight", "CMLip" };
+	for (const char* pageName : pageOrder)
 	{
+		auto page = m_pages.find(pageName);
+		if (page == m_pages.end()) continue;
+		auto& data = *page;
 		pageIndex++;
-		if (UIBridge::customMakeupIndex >= 6) {
-			if (pageIndex < 4) {
-				continue;
-			}
-		}
 		ImGui::PushID(data.second.get());
 		
 		static ImVec4 currentColor;
@@ -1354,7 +1360,8 @@ void GUICustomMakeup::Draw(Nama * pNama)
 			UIBridge::customMakeupIndex = pageIndex;
 		}
 		ImGui::PopStyleColor(2);
-		ImGui::SameLine(0, 0.f * scaleRatioW);
+		if (pageIndex % 6 == 5) ImGui::NewLine();
+		else ImGui::SameLine(0, 6.f * scaleRatioW);
 
 		ImGui::PopID();
 	}

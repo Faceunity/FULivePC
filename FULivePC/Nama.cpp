@@ -36,7 +36,7 @@ extern void* new_context;
 
 map<int, Mp3*> mp3Map;
 
-string Nama::mFilters[10] = {"origin", "roguanglengzi", "lengbaipi", "weibaolvjing", "qingtouguanggan", "bailiang1", "fennen1", "xiaoqingxin1", "lengsediao1", "nuansediao1"};
+string Nama::mFilters[15] = {"origin", "roguanglengzi", "lengbaipi", "weibaolvjing", "qingtouguanggan", "bailiang1", "fennen1", "xiaoqingxin1", "lengsediao1", "nuansediao1", "fushi_cc", "fushi_nc", "fushi_nn", "hanxiqingyang", "fashi_fenwu"};
 std::unique_ptr<Nama> Nama::pNama = nullptr;
 
 void Nama::create(bool enable) {
@@ -590,13 +590,18 @@ void Nama::UpdateBeauty() {
     }
   }
 
-  for (int i = 0; i < MAX_FACESHAPEPARAMTER; i++) {
+  for (int type = 0; type < 4; ++type) {
+    fuItemSetParamd(mBeautyHandles, g_faceSlimParamName[type],
+                   type == UIBridge::mFaceSlimType ? UIBridge::mFaceShapeLevel[0] / 100.0f : 0.0);
+  }
+  for (int i = 1; i < MAX_FACESHAPEPARAMTER; i++) {
+    float value = UIBridge::mFaceShapeLevel[i];
     if (g_faceShapeParamShowFlag[i] == FACE_SHAPE_SHOW_FLAG_MIDDLE) {
-      UIBridge::mFaceShapeLevel[i] += 50;
+      value += 50;
     }
     fuItemSetParamd(mBeautyHandles,
                     const_cast<char*>(g_faceShapeParamName[i].c_str()),
-                    UIBridge::mFaceShapeLevel[i] / 100.0f);
+                    value / 100.0f);
     /*if (i == 12)
     {
             wchar_t szBuf[2048] = { 0 };
@@ -605,9 +610,6 @@ void Nama::UpdateBeauty() {
 
     }*/
 
-    if (g_faceShapeParamShowFlag[i] == FACE_SHAPE_SHOW_FLAG_MIDDLE) {
-      UIBridge::mFaceShapeLevel[i] -= 50;
-    }
   }
   fuItemSetParamd(mBeautyHandles, "skin_detect", UIBridge::mFaceBeautyLevel[0]);
   map<int, int> blurType = {{0, 2}, {1, 0}, {2, 1}, {3, 3}};
