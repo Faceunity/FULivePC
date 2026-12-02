@@ -48,7 +48,7 @@ Rectangle{
         y: 10
         width: 60
         height: 60
-        source: icon_Full
+        source: icon_Name === "background_blur" ? "qrc:/res/background_blur_" + (b_Selected ? "open" : "close") + ".png" : icon_Full
         cache:false
         MouseArea{
             anchors.fill: parent

@@ -142,6 +142,7 @@
         <file>../res/list_icon_Bigeye_close.png</file>
         <file>../res/list_icon_Bigeye_open.png</file>
         <file>../res/list_icon_Brighteye_close.png</file>
+        <file>../res/list_icon_Brighteye_open.png</file>
         <file>../res/list_icon_brightness_close.png</file>
         <file>../res/list_icon_brightness_open.png</file>
         <file>../res/list_icon_cancel_nor.png</file>
@@ -475,6 +476,8 @@
         <file>../res/list_icon_Jinpin_nor.png</file>
         <file>../res/btnLoad.png</file>
         <file>../res/bg_segment.png</file>
+        <file>../res/background_blur_open.png</file>
+        <file>../res/background_blur_close.png</file>
         <file>../res/mu_style_eyepupil_03.png</file>
         <file>../res/mu_style_eyepupil_04.png</file>
         <file>../res/mu_style_eyepupil_05.png</file>
@@ -608,6 +611,37 @@
         <file>../res/list_icon_waiyanjiao_open.png</file>
         <file>../res/list_icon_waiyanjiao_close.png</file>
         <file>../res/list_icon_tianejing_open.png</file>
+        <file>../res/list_icon_arm_slim_open.png</file>
+        <file>../res/list_icon_arm_slim_close.png</file>
+        <file>../res/list_icon_straight_shoulder_open.png</file>
+        <file>../res/list_icon_straight_shoulder_close.png</file>
         <file>../res/list_icon_tianejing_close.png</file>
+        <file>../res/list_icon_face_lift_open.png</file>
+        <file>../res/list_icon_face_lift_close.png</file>
+        <file>../res/list_icon_mouth_width_open.png</file>
+        <file>../res/list_icon_mouth_width_close.png</file>
+        <file>../res/list_icon_nose_bridge_open.png</file>
+        <file>../res/list_icon_nose_bridge_close.png</file>
+        <file>../res/list_icon_nose_tip_open.png</file>
+        <file>../res/list_icon_nose_tip_close.png</file>
+        <file>../res/list_icon_face_slim_natural_open.png</file>
+        <file>../res/list_icon_face_slim_natural_close.png</file>
+        <file>../res/list_icon_face_slim_long_open.png</file>
+        <file>../res/list_icon_face_slim_long_close.png</file>
+        <file>../res/list_icon_face_slim_round_open.png</file>
+        <file>../res/list_icon_face_slim_round_close.png</file>
+        <file>../res/list_icon_face_slim_oval_open.png</file>
+        <file>../res/list_icon_face_slim_oval_close.png</file>
+        <file>../res/list_icon_lip_pout_open.png</file>
+        <file>../res/list_icon_lip_pout_close.png</file>
+        <file>../res/list_image_fushi_cc.png</file>
+        <file>../res/list_image_fushi_nc.png</file>
+        <file>../res/list_image_fushi_nn.png</file>
+        <file>../res/list_image_hanxiqingyang.png</file>
+        <file>../res/list_image_fashi_fenwu.png</file>
+        <file>../res/demo_double_eyelid_01.png</file>
+        <file>../res/demo_double_eyelid_02.png</file>
+        <file>../res/demo_double_eyelid_03.png</file>
+        <file>../res/demo_double_eyelid_04.png</file>
     </qresource>
 </RCC>

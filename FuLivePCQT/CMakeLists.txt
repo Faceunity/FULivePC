@@ -73,7 +73,6 @@ set(${target}_qml
       qml/content/ListViewProp.qml
       qml/content/ListViewPropOption.qml
       qml/content/ListViewSide.qml
-      qml/content/RectangleButtonGreenScreen.qml
       qml/content/RectangleTabContent.qml
       qml/content/TextBlack.qml
     )

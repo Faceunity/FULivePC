@@ -22,6 +22,8 @@ Window {
     flags: Qt.FramelessWindowHint | Qt.Window
     //渲染画面全屏
     property var bFullScreen: false
+    property bool b_UpdatingBeautyFace: false
+    signal refreshBeautyFaceValues()
     property var xScale: 1.0
     property var yScale: 1.0
     //是否选中AR功能
@@ -131,20 +133,14 @@ Window {
             }
         }
         onUpdateBeautyFaceParam:{
-            for(var i = 0; i< UIBridge.beautyFace[0].length; i++)
-            {
-                var value = UIBridge.beautyFace[3][i]
-                m_lBeautyFace.model.setProperty(i, "value", value);
-                m_lBeautyFace.itemAtIndex(i).i_Value = value
-            }
+            refreshBeautyFace()
+        }
+        onUpdateBeautyBodyParam:{
+            updateBeautyBody()
         }
         onUpdateFilterParam:{
             updateFilter()
-            m_gFilter.currentIndex = UIBridge.filterIndex
             m_slider.value = UIBridge.filter[2][UIBridge.filterIndex]
-            for(var i = 0; i < m_gFilter.count; i++){
-                m_gFilter.itemAtIndex(i).updateSelect(UIBridge.filterIndex)
-            }
         }
         onUpdateBsgPic: {
             //选中第二个背景图片
@@ -426,10 +422,14 @@ Window {
                     pathType = false
                 }
                 if(index === i_arSelectCategoryPoint.x && i === i_arSelectCategoryPoint.y){
-                    m_lmPropOption.append({"icon": iconValue, "selected": true, "pathType": pathType})
+                    m_lmPropOption.append({"icon": iconValue, "selected": true, "pathType": pathType, "bundleIndex": i})
                 }else{
-                    m_lmPropOption.append({"icon": iconValue, "selected": false, "pathType": pathType})
+                    m_lmPropOption.append({"icon": iconValue, "selected": false, "pathType": pathType, "bundleIndex": i})
                 }
+            }
+            if(index === i_category_backgroundSegmentation){
+                var blurIndex = UIBridge.categoryBundles[index].indexOf("background_blur")
+                if(blurIndex > 1) m_lmPropOption.move(blurIndex, 1, 1)
             }
         }else{
             for(var j = 0; j< UIBridge.greenScreenIcon[index].length; j++)
@@ -440,9 +440,9 @@ Window {
                     pathType1 = false
                 }
                 if((index === 0 && j === i_gsSelectVideo) || (index === 1 && j === i_gsSelectSaveArea)){
-                    m_lmPropOption.append({"icon": iconValue1, "selected": true, "pathType": pathType1})
+                    m_lmPropOption.append({"icon": iconValue1, "selected": true, "pathType": pathType1, "bundleIndex": j})
                 }else{
-                    m_lmPropOption.append({"icon": iconValue1, "selected": false, "pathType": pathType1})
+                    m_lmPropOption.append({"icon": iconValue1, "selected": false, "pathType": pathType1, "bundleIndex": j})
                 }
             }
         }
@@ -459,30 +459,52 @@ Window {
     //读取美型
     function updateBeautyFace(){
         m_lmBeautyFace.clear()
-        for(var i = 0; i< UIBridge.beautyFace[0].length; i++)
-        {
-            m_lmBeautyFace.append({"text":UIBridge.beautyFace[0][i], "icon":UIBridge.beautyFace[1][i],
-                                      "value":UIBridge.beautyFace[3][i], "middle":UIBridge.beautyFace[4][i]})
+        var order = [0, 1, 2, 3, 4, 5, 6, 31, 32, 7, 8, 9, 30, 33, 10, 11, 12, 13, 14, 29,
+                     15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+        for(var row = 0; row < order.length; row++) {
+            var i = order[row]
+            var icon = i === 0 ? faceSlimIcon() : UIBridge.beautyFace[1][i]
+            m_lmBeautyFace.append({"text":UIBridge.beautyFace[0][i], "icon":icon,
+                                  "value":UIBridge.beautyFace[3][i], "middle":UIBridge.beautyFace[4][i], "parameterIndex":i})
         }
-        m_lmBeautyFace.append({"text": "恢复默认", "icon": "", "value": "", "middle": ""})
+        m_lmBeautyFace.append({"text": "恢复默认", "icon": "", "value": "", "middle": "", "parameterIndex":-2})
+    }
+    function faceSlimIcon() {
+        return ["Thinface", "face_slim_long", "face_slim_round", "face_slim_oval"][UIBridge.faceSlimType]
+    }
+    function refreshBeautyFace() {
+        b_UpdatingBeautyFace = true
+        for (var row = 0; row < m_lmBeautyFace.count; row++) {
+            var entry = m_lmBeautyFace.get(row)
+            if (entry.parameterIndex === -2) continue
+            var value = UIBridge.beautyFace[3][entry.parameterIndex]
+            m_lmBeautyFace.setProperty(row, "value", value)
+            if (entry.parameterIndex === 0) m_lmBeautyFace.setProperty(row, "icon", faceSlimIcon())
+        }
+        refreshBeautyFaceValues()
+        b_UpdatingBeautyFace = false
     }
     //读取滤镜
     function updateFilter(){
         m_lmFilter.clear()
-        for(var i = 0; i< UIBridge.filter[0].length; i++)
+        var order = [0, 10, 11, 12, 13, 14, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        for(var row = 0; row < order.length; row++)
         {
-            m_lmFilter.append({"textFilter":UIBridge.filter[0][i],"icon":UIBridge.filter[1][i], "value":UIBridge.filter[2][i]})
+            var i = order[row]
+            m_lmFilter.append({"textFilter":UIBridge.filter[0][i],"icon":UIBridge.filter[1][i], "value":UIBridge.filter[2][i], "filterId":i})
         }
     }
     //读取美体
     function updateBeautyBody(){
         m_lmBeautyBody.clear()
-        for(var i = 0; i< UIBridge.beautyBody[0].length; i++)
+        var order = [0, 1, 2, 3, 10, 4, 5, 6, 7, 8, 9]
+        for(var row = 0; row < order.length; row++)
         {
+            var i = order[row]
             m_lmBeautyBody.append({"text":UIBridge.beautyBody[0][i], "icon":UIBridge.beautyBody[1][i],
-                                      "value":UIBridge.beautyBody[3][i], "middle":UIBridge.beautyBody[4][i]})
+                                      "value":UIBridge.beautyBody[3][i], "middle":UIBridge.beautyBody[4][i], "parameterIndex":i})
         }
-        m_lmBeautyBody.append({"text": "恢复默认", "icon": "", "value": "", "middle": ""})
+        m_lmBeautyBody.append({"text": "恢复默认", "icon": "", "value": "", "middle": "", "parameterIndex":-1})
     }
     //读取绿幕参数
     function updateGreenScreen(){
@@ -497,9 +519,11 @@ Window {
     //读取美妆参数
     function loadCustomMakeupTitle(){
         m_lmCustomMakeupTitle.clear()
-        for(var i = 0; i < 11; i++)
+        var order = [0, 1, 2, 3, 4, 5, 6, 7, 11, 8, 9, 10]
+        for(var row = 0; row < order.length; row++)
         {
-            m_lmCustomMakeupTitle.append({"text":UIBridge.getCustomMakeup(i)[0][0], "value":UIBridge.getCustomMakeup(i)[0][3]})
+            var i = order[row]
+            m_lmCustomMakeupTitle.append({"text":UIBridge.getCustomMakeup(i)[0][0], "value":UIBridge.getCustomMakeup(i)[0][3], "makeupId":i})
         }
     }
     //选中自定义美妆标题按钮 腮红,阴影等展示苹果肌,扇形
@@ -529,15 +553,14 @@ Window {
             UIBridge.setCustomMakeupIndex(8, 0)
             m_lCustomMakeupColor.visible = true
         }else{
-            if(selectColor !== -1){
+            if(selectMakeup >= 0){
                 selectCustomMakeup(selectMakeup)
-                m_lCustomMakeupColor.visible = true
             }else{
                 m_lCustomMakeupColor.visible = false
             }
         }
         m_lCustomMakeupColor.currentIndex = -1
-        m_lCustomMakeupColor.currentIndex = selectColor
+        m_lCustomMakeupColor.currentIndex = m_lmCustomMakeupColor.count > 0 ? selectColor : -1
     }
     //选中自定义美妆选项下表苹果肌,扇形等展示颜色
     function selectCustomMakeup(index){
@@ -563,6 +586,7 @@ Window {
             }
             m_lmCustomMakeupColor.append({"color0":color0, "color1":color1, "color2":color2})
         }
+        m_lCustomMakeupColor.visible = m_lmCustomMakeupColor.count > 0
     }
     //右侧美肤,美型,滤镜,美体 选中切换
     function updateTapContent(id){
@@ -1327,25 +1351,26 @@ Window {
                                 for( var i = 0; i < rowCount; i++ ) {
                                     var model = m_lmPropOption.get(i)
                                     if(model.icon === selectName){
+                                        var propIndex = model.bundleIndex
                                         model.selected = !model.selected
                                         if(model.selected){
                                             if(b_ARFunction){
-                                                i_arSelectCategoryPoint = Qt.point(i_selectCategory, i)
+                                                i_arSelectCategoryPoint = Qt.point(i_selectCategory, propIndex)
                                                 updateBoutiqueSticker(0)
                                             }else{
                                                 if(i_selectCategory == 0){
-                                                    i_gsSelectVideo = i
+                                                    i_gsSelectVideo = propIndex
                                                 }else if(i_selectCategory == i_category_safeArea - i_category_greenScreen){
-                                                    if(i > 0){
-                                                        i_gsSelectSaveArea = i
+                                                    if(propIndex > 0){
+                                                        i_gsSelectSaveArea = propIndex
                                                     }
                                                 }
                                             }
                                             if(m_rCustomMakeupWindow.visible){
                                                 resetMakeup()
                                             }
-                                            if(UIBridge.selectCategory === i_category_backgroundSegmentation && i === 0){
-                                                UIBridge.useProps(i)
+                                            if(UIBridge.selectCategory === i_category_backgroundSegmentation && model.icon === "bg_segment"){
+                                                UIBridge.useProps(propIndex)
                                                 //显示自定义背景分割
                                                 m_rPropShadow.visible = true
                                                 m_rBGSegment.visible = true
@@ -1355,14 +1380,14 @@ Window {
                                             // else if(UIBridge.selectCategory === i_category_avatar && i === 0){
                                             //     showAvator(true)
                                             // }
-                                            else if(UIBridge.selectCategory === i_category_safeArea && i === 0){
+                                            else if(UIBridge.selectCategory === i_category_safeArea && propIndex === 0){
                                                 //打开自定义绿幕安全区域选择
                                                 m_rPropShadow.visible = true
                                                 m_rARGSShadow.visible = true
                                                 m_fileDialogGSSafe.open()
                                             }else{
                                                 // showAvator(false)
-                                                UIBridge.useProps(i)
+                                                UIBridge.useProps(propIndex)
                                             }
                                         }else{
                                             // if(UIBridge.selectCategory === i_category_avatar){
@@ -1953,9 +1978,23 @@ Window {
                             t_Text: text
                             i_Value: value
                             b_Middle: middle
-                            onIValueChanged: {
-                                UIBridge.updateItemParam(1, index, value)
+                            b_FaceSlim: parameterIndex === 0
+                            i_FaceSlimType: UIBridge.faceSlimType
+                            id: faceShapeDelegate
+                            Connections {
+                                target: m_window
+                                onRefreshBeautyFaceValues: {
+                                    if (parameterIndex >= 0) {
+                                        faceShapeDelegate.resetValue(UIBridge.beautyFace[3][parameterIndex])
+                                    }
+                                }
                             }
+                            onIValueChanged: {
+                                if (!b_UpdatingBeautyFace) {
+                                    if (parameterIndex >= 0) UIBridge.updateItemParam(1, parameterIndex, String(value))
+                                }
+                            }
+                            onFaceSlimTypeSelected: UIBridge.faceSlimType = type
                             function defaultClick() {
                                 UIBridge.resetItemParam(1)
                                 //                                var list = [0, 0, 0, -20, -20, 50, -10, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -1975,7 +2014,8 @@ Window {
                         visible: false
                         GridView{
                             id: m_gFilter
-                            anchors.fill: parent
+                            width: parent.width
+                            height: 550
                             clip: true
                             model: ListModel{
                                 id: m_lmFilter
@@ -1985,16 +2025,9 @@ Window {
                             delegate:Rectangle{
                                 id: m_crFilter
                                 property var b_inMouse: false
-                                property var b_Selected: index == 0 ? true : false
+                                property bool b_Selected: filterId === UIBridge.filterIndex
                                 width: 110
                                 height: 110
-                                function updateSelect(select){
-                                    if(select === index){
-                                        b_Selected = true
-                                    }else{
-                                        b_Selected = false
-                                    }
-                                }
                                 Image{
                                     x: 2
                                     y: 2
@@ -2030,12 +2063,8 @@ Window {
                                     }
                                     onClicked: {
                                         m_gFilter.currentIndex = index
-                                        UIBridge.resetFilterIndex(index)
-                                        m_slider.value = UIBridge.filter[2][index]
-                                        //更新选中颜色
-                                        for(var i = 0; i < m_gFilter.count; i++){
-                                            m_gFilter.itemAtIndex(i).updateSelect(index)
-                                        }
+                                        UIBridge.resetFilterIndex(filterId)
+                                        m_slider.value = UIBridge.filter[2][filterId]
                                     }
                                 }
                             }
@@ -2048,11 +2077,11 @@ Window {
                             y: 580
                             width: 340
                             height: 24
-                            visible: m_gFilter.currentIndex != 0
+                            visible: UIBridge.filterIndex != 0
                             value: 0
                             onValueChanged:
                             {
-                                if(m_gFilter.currentIndex != -1){
+                                if(UIBridge.filterIndex >= 0){
                                     UIBridge.setFilter(value)
                                 }
                             }
@@ -2064,13 +2093,10 @@ Window {
                             width: 130
                             height: 40
                             t_Text: "恢复默认"
-                            visible: m_gFilter.currentIndex != 0
+                            visible: UIBridge.filterIndex != 0
                             enabled: m_slider.value != 40
                             function onButtonClick() {
-                                if(m_gFilter.currentIndex > 0){
-                                    var list = [0, 40, 40, 40, 40, 40]
-                                    m_slider.value = (list[m_gFilter.currentIndex])
-                                }
+                                if(UIBridge.filterIndex > 0) m_slider.value = 40
                             }
                         }
                         //轻美妆提示
@@ -2124,13 +2150,12 @@ Window {
                             i_Value: value
                             b_Middle: middle
                             onIValueChanged: {
-                                UIBridge.updateItemParam(2, index, value)
+                                if(parameterIndex >= 0){
+                                    m_lmBeautyBody.setProperty(index, "value", String(value))
+                                    UIBridge.updateItemParam(2, parameterIndex, String(value))
+                                }
                             }
                             function defaultClick(){
-                                var list = [0, 0, 0, 0, 0, 0, 0]
-                                for(var i = 0; i < m_lmBeautyBody.count - 1; i++){
-                                    m_lBeautyBody.itemAtIndex(i).resetValue(list[i])
-                                }
                                 UIBridge.resetItemParam(2)
                                 m_rPropShadow.visible = false
                             }
@@ -2905,8 +2930,8 @@ Window {
                             if(m_lvCustomMakeupTitle.currentIndex < 0){
                                 m_lvCustomMakeupTitle.currentIndex = 0
                             }
-                            m_rCustomMakeupWindow.n_select = m_lvCustomMakeupTitle.currentIndex
-                            selectCustomMakeupTitel(m_lvCustomMakeupTitle.currentIndex)
+                            m_rCustomMakeupWindow.n_select = m_lmCustomMakeupTitle.get(m_lvCustomMakeupTitle.currentIndex).makeupId
+                            selectCustomMakeupTitel(m_rCustomMakeupWindow.n_select)
                         }
                     }
                     Rectangle{
@@ -2922,18 +2947,18 @@ Window {
                         }
                     }
                     //自定义美妆标题 腮红 阴影 眉毛
-                    ListView{
+                    GridView{
                         id: m_lvCustomMakeupTitle
                         x: 10
                         y: 60
                         width: 385
-                        height: 120
+                        height: 84
                         clip: true
                         model: ListModel{
                             id: m_lmCustomMakeupTitle
                         }
-                        spacing: 8
-                        orientation: ListView.Horizontal
+                        cellWidth: 64
+                        cellHeight: 42
                         delegate:RectangleButtonText{
                             width: 54
                             height: 30
@@ -2941,8 +2966,8 @@ Window {
                             b_Select: m_lvCustomMakeupTitle.currentIndex === index
                             function onButtonClick(){
                                 m_lvCustomMakeupTitle.currentIndex = index
-                                m_rCustomMakeupWindow.n_select = index
-                                selectCustomMakeupTitel(index)
+                                m_rCustomMakeupWindow.n_select = makeupId
+                                selectCustomMakeupTitel(makeupId)
                             }
                         }
                     }//---自定义美妆标题
@@ -2950,7 +2975,7 @@ Window {
                     GridView{
                         id: m_lCustomMakeup
                         x: 20
-                        y: 120
+                        y: 160
                         width: 420
                         height: 280
                         flow: GridView.FlowLeftToRight
@@ -3007,10 +3032,10 @@ Window {
                                     }
                                     UIBridge.setCustomMakeupIndex(m_rCustomMakeupWindow.n_select, index)
                                     //切换重新设置颜色
-                                    if(m_lCustomMakeupColor.currentIndex == -1){
-                                        m_lCustomMakeupColor.currentIndex = 0
+                                    if(m_lmCustomMakeupColor.count > 0){
+                                        if(m_lCustomMakeupColor.currentIndex == -1) m_lCustomMakeupColor.currentIndex = 0
+                                        UIBridge.setCustomMakeupColor(m_rCustomMakeupWindow.n_select,m_lCustomMakeupColor.currentIndex)
                                     }
-                                    UIBridge.setCustomMakeupColor(m_rCustomMakeupWindow.n_select,m_lCustomMakeupColor.currentIndex)
                                 }
                             }
                         }
@@ -3019,7 +3044,7 @@ Window {
                     ListView{
                         id: m_lCustomMakeupColor
                         x: 30
-                        y: m_lCustomMakeup.count == 0 ? 120 : m_lCustomMakeup.count > 4 ? 395 : 255
+                        y: m_lCustomMakeup.count == 0 ? 160 : m_lCustomMakeup.count > 4 ? 445 : 305
                         width: 350
                         height: 100
                         orientation: ListView.Horizontal
@@ -3085,7 +3110,7 @@ Window {
                         width: 340
                         height: 24
                         value: 0
-                        enabled: m_lCustomMakeupColor.currentIndex >= 0
+                        enabled: m_lCustomMakeupColor.currentIndex >= 0 || (m_lCustomMakeup.currentIndex >= 0 && m_lmCustomMakeupColor.count === 0)
                         onValueChanged:
                         {
                             if(m_rCustomMakeupWindow.n_select != -1 && m_rCustomMakeupWindow.b_fSliderMakeup){

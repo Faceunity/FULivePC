@@ -143,6 +143,8 @@ struct StyleRecommendationParam{
     QList<QVariant> mBeautyFaceDefault; //美型默认参数列表
     QList<QVariant> mBeautySkin;        //美肤用户参数列表
     QList<QVariant> mBeautyFace;        //美型用户参数列表
+    QList<int> mFaceSlimTypeDefault;
+    QList<int> mFaceSlimType;
     QList<int> mFilterLevel;            //滤镜强度
     QList<int> mMakeUpIntensity;        //美妆强度
     QList<int> mBeautyFilterIdx;        //美颜滤镜栏索引,-1表示不使用
@@ -158,6 +160,7 @@ class UIBridge:public QObject{
     Q_PROPERTY(QList<QVariant> greenScreen READ greenScreen)
     Q_PROPERTY(QList<QVariant> beautySkin READ beautySkin)
     Q_PROPERTY(QList<QVariant> beautyFace READ beautyFace)
+    Q_PROPERTY(int faceSlimType READ faceSlimType WRITE setFaceSlimType NOTIFY faceSlimTypeChanged)
     Q_PROPERTY(QList<QVariant> beautyBody READ beautyBody)
     Q_PROPERTY(QList<QVariant> filter READ filter)
     Q_PROPERTY(int filterIndex READ filterIndex NOTIFY filterIndexChanged)
@@ -189,6 +192,7 @@ public:
     QList<QVariant> greenScreen(){ return m_greenScreen; }
     QList<QVariant> beautySkin(){ return m_beautySkin; }
     QList<QVariant> beautyFace(){ return m_beautyFace; }
+    int faceSlimType() const { return m_faceSlimType; }
     QList<QVariant> beautyBody(){ return m_beautyBody; }
     QList<QVariant> filter(){ return m_filter; }
     int filterIndex(){ return m_filterIndex; }
@@ -275,6 +279,9 @@ public:
     QList<QVariant>  m_beautyFace;
     //美型默认值
     QVariant         m_defaultBeautyFace;
+    int              m_faceSlimType = 0;
+    int              m_userBeautyFaceCount = 0;
+    bool             m_hasUserFaceSlimType = false;
     //右侧美体
     QList<QVariant>  m_beautyBody;
     //美体默认值
@@ -398,6 +405,7 @@ public:
     //风格推荐保存flag,更新参数时不保存
     bool m_bSaveStyleRecommendation = false;
 signals:
+    void faceSlimTypeChanged();
     //qml界面相关
     void cameraSetListChanged();
     void arFunctionChanged();
@@ -438,6 +446,7 @@ signals:
     void updateBeautySkinParam();
     //更新美型参数
     void updateBeautyFaceParam();
+    void updateBeautyBodyParam();
     //更新滤镜参数
     void updateFilterParam();
     void filterIndexChanged();
@@ -448,6 +457,7 @@ signals:
     //更新ui鉴权
     void updateCheckModule();
 public slots:
+    void setFaceSlimType(int type);
     //界面开启获取相机列表
     void getCameraList();
     //从摄像头读取到一帧,保存一个实时frame

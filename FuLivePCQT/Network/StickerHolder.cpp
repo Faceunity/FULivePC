@@ -368,7 +368,7 @@ std::basic_string<TCHAR> StringToTchar(const std::string& value)
         return {};
     }
     std::wstring result(length, L'\0');
-    MultiByteToWideChar(CP_ACP, 0, value.c_str(), -1, result.data(), length);
+    MultiByteToWideChar(CP_ACP, 0, value.c_str(), -1, &result[0], length);
     result.pop_back();
     return result;
 #else
@@ -387,7 +387,7 @@ std::string TcharToString(const TCHAR* value)
         return {};
     }
     std::string result(length, '\0');
-    WideCharToMultiByte(CP_ACP, 0, value, -1, result.data(), length, nullptr, nullptr);
+    WideCharToMultiByte(CP_ACP, 0, value, -1, &result[0], length, nullptr, nullptr);
     result.pop_back();
     return result;
 #else

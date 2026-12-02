@@ -18,10 +18,15 @@
 #pragma execution_character_set("utf-8")
 
 namespace {
-const int kStyleShapeToQtFace[] = { 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28 };
+const char* const kFaceSlimParamName[] = { "cheek_thinning_mode2", "cheek_long", "cheek_circle", "cheek_oval" };
+const int kStyleShapeToQtFace[] = { 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33 };
 QStringList styleShapeToQtFace(const QJsonArray& values, int pupil) {
-    QStringList result; for (int i = 0; i < 29; ++i) result.append("0"); result[3] = QString::number(pupil);
-    for (int i = 0; i < values.size() && i < 28; ++i) result[kStyleShapeToQtFace[i]] = QString::number(values.at(i).toInt());
+    QStringList result; for (int i = 0; i < 34; ++i) result.append("0"); result[3] = QString::number(pupil);
+    const int legacyIndices[] = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27 };
+    for (int i = 0; i < values.size() && i < 33; ++i) {
+        int styleIndex = values.size() == 25 ? legacyIndices[i] : i;
+        result[kStyleShapeToQtFace[styleIndex]] = QString::number(values.at(i).toInt());
+    }
     return result;
 }
 QJsonArray qtFaceToStyleShape(const QStringList& values) {
@@ -62,24 +67,24 @@ UIBridge::UIBridge()
     m_beautySkin.append(m_defaultBeautySkin);
     m_beautySkin.append(QStringList{ "","","","","","","","","","","","","","","","","",""});
     //美型
-    m_beautyFace.append(QStringList{ "瘦脸", "大眼", "圆眼", "瞳孔大小", "下巴", "额头", "瘦鼻", "鼻翼", "嘴型", "嘴唇厚度", "V脸", "窄脸", "短脸", "小脸", "小头", "瘦颧骨", "瘦下颌骨", "眼睛位置", "开眼角", "外眼角", "眼睑下至", "眼距", "眼睛角度", "长鼻", "缩人中", "微笑嘴角", "眉毛上下", "眉间距", "眉毛粗细"});
-    m_beautyFace.append(QStringList{ "Thinface", "Bigeye", "round_eye", "eye_pupil", "chin", "forehead", "Thinnose", "biyi", "Mouthtype", "mouth_thickness", "v", "narrow_face", "short_face", "little_face", "xiaotou", "cheekbones", "lower_jaw", "eye_position", "open_eyes", "waiyanjiao", "eyelid_down", "eye_distance", "eye_angle", "proboscis", "shrinking", "smile_mouth", "eyebrow_position", "eyebrow_spacing", "eyebrow_thickness"});
-    m_beautyFace.append(QStringList{ "cheek_thinning_mode2", "eye_enlarging_mode3", "intensity_eye_circle", "intensity_eye_pupil", "intensity_chin_mode2", "intensity_forehead_mode2", "intensity_nose_mode2", "custom_warp_nose_alar", "intensity_mouth_mode3", "intensity_lip_thick", "cheek_v", "cheek_narrow_mode2", "cheek_short", "cheek_small_mode2", "custom_warp_small_head", "intensity_cheekbones", "intensity_lower_jaw", "intensity_eye_height", "intensity_canthus", "custom_warp_eye_outter", "intensity_eye_lid", "intensity_eye_space", "intensity_eye_rotate", "intensity_long_nose", "intensity_philtrum", "intensity_smile", "intensity_brow_height", "intensity_brow_space", "intensity_brow_thick"});
-    m_defaultBeautyFace = QStringList{ "0", "40", "0", "0", "0", "0", "50", "0", "0", "50", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0", "0", "0", "0", "35", "0", "0", "0"};
+    m_beautyFace.append(QStringList{ "瘦脸", "大眼", "圆眼", "瞳孔大小", "下巴", "额头", "瘦鼻", "鼻翼", "嘴型", "嘴唇厚度", "V脸", "窄脸", "短脸", "小脸", "小头", "瘦颧骨", "瘦下颌骨", "眼睛位置", "开眼角", "外眼角", "眼睑下至", "眼距", "眼睛角度", "长鼻", "缩人中", "微笑嘴角", "眉毛上下", "眉间距", "眉毛粗细", "提拉", "嘴宽", "鼻梁", "鼻尖", "嘟嘟唇"});
+    m_beautyFace.append(QStringList{ "Thinface", "Bigeye", "round_eye", "eye_pupil", "chin", "forehead", "Thinnose", "biyi", "Mouthtype", "mouth_thickness", "v", "narrow_face", "short_face", "little_face", "xiaotou", "cheekbones", "lower_jaw", "eye_position", "open_eyes", "waiyanjiao", "eyelid_down", "eye_distance", "eye_angle", "proboscis", "shrinking", "smile_mouth", "eyebrow_position", "eyebrow_spacing", "eyebrow_thickness", "face_lift", "mouth_width", "nose_bridge", "nose_tip", "lip_pout"});
+    m_beautyFace.append(QStringList{ "cheek_thinning_mode2", "eye_enlarging_mode3", "intensity_eye_circle", "intensity_eye_pupil", "intensity_chin_mode2", "intensity_forehead_mode2", "intensity_nose_mode2", "custom_warp_nose_alar", "intensity_mouth_mode3", "intensity_lip_thick", "cheek_v", "cheek_narrow_mode2", "cheek_short", "cheek_small_mode2", "custom_warp_small_head", "intensity_cheekbones", "intensity_lower_jaw", "intensity_eye_height", "intensity_canthus", "custom_warp_eye_outter", "intensity_eye_lid", "intensity_eye_space", "intensity_eye_rotate", "intensity_long_nose", "intensity_philtrum", "intensity_smile", "intensity_brow_height", "intensity_brow_space", "intensity_brow_thick", "custom_warp_face_lift", "custom_warp_mouth_width", "custom_warp_nose_bridge", "custom_warp_nose_tip", "intensity_lip_pout"});
+    m_defaultBeautyFace = QStringList{ "0", "40", "0", "0", "0", "0", "50", "0", "0", "50", "0", "0", "0", "0", "0", "0", "10", "0", "0", "0", "0", "0", "0", "0", "0", "35", "0", "0", "0", "0", "0", "0", "0", "0"};
     m_beautyFace.append(m_defaultBeautyFace);
-    m_beautyFace.append(QStringList{ "", "", "", "1", "1", "1", "", "1", "1", "1", "", "", "", "", "", "", "1", "1", "1", "1", "", "1", "1", "1", "", "1", "1", "1", "1"});    //美体
-    m_beautyBody.append(QStringList{ "瘦身", "长腿", "瘦腰", "天鹅颈", "美肩", "美臀", "小头", "瘦腿", "丰胸"});
-    m_beautyBody.append(QStringList{ "slimming", "stovepipe", "thin_waist", "tianejing", "shoulder", "hip", "little_head", "thin_leg", "breast"});
-    m_beautyBody.append(QStringList{ "BodySlimStrength", "LegSlimStrength", "WaistSlimStrength", "SwanNeckStrength", "ShoulderSlimStrength", "HipSlimStrength", "HeadSlim", "LegSlim", "BreastStrength"});
-    m_defaultBeautyBody = QStringList{ "0", "0", "0", "0", "0", "0", "0", "0", "0"};
+    m_beautyFace.append(QStringList{ "", "", "", "1", "1", "1", "", "1", "1", "1", "", "", "", "", "", "", "1", "1", "1", "1", "", "1", "1", "1", "", "1", "1", "1", "1", "", "1", "1", "1", ""});    //美体
+    m_beautyBody.append(QStringList{ "瘦身", "长腿", "瘦腰", "天鹅颈", "美肩", "美臀", "小头", "瘦腿", "丰胸", "瘦手臂", "直角肩"});
+    m_beautyBody.append(QStringList{ "slimming", "stovepipe", "thin_waist", "tianejing", "shoulder", "hip", "little_head", "thin_leg", "breast", "arm_slim", "straight_shoulder"});
+    m_beautyBody.append(QStringList{ "BodySlimStrength", "LegSlimStrength", "WaistSlimStrength", "SwanNeckStrength", "ShoulderSlimStrength", "HipSlimStrength", "HeadSlim", "LegSlim", "BreastStrength", "ArmSlimStrength", "StraightShoulderStrength"});
+    m_defaultBeautyBody = QStringList{ "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"};
     m_beautyBody.append(m_defaultBeautyBody);
-    m_beautyBody.append(QStringList{ "", "", "", "", "1", "", "", "", ""});    //滤镜
+    m_beautyBody.append(QStringList{ "", "", "", "", "1", "", "", "", "", "", ""});    //滤镜
     //第一个QStringList是qml中显示列表文字,括号中分成按钮显示
     //第二个QStringList是qml中显示图标中间名,也是nama中fuItemSetParamd设置道具名
     //第三个QStringList是qml中显示滑块值,也是设置nama中filter_level的参数（需要/100.0)
-    m_filter.append(QStringList{ "原图", "柔光冷紫", "冷白皮", "微曝滤镜", "清透光感", "白亮", "粉嫩", "小清新", "冷色调", "暖色调"});
-    m_filter.append(QStringList{ "origin", "roguanglengzi", "lengbaipi", "weibaolvjing", "qingtouguanggan", "bailiang1", "fennen1", "xiaoqingxin1", "lengsediao1", "nuansediao1"});
-    m_filter.append(QStringList{ "0", "40", "40", "40", "40", "40", "40", "40", "40", "40"});    //绿幕
+    m_filter.append(QStringList{ "原图", "柔光冷紫", "冷白皮", "微曝滤镜", "清透光感", "白亮", "粉嫩", "小清新", "冷色调", "暖色调", "富士CC", "富士NC", "富士NN", "韩系氢氧", "法式粉雾"});
+    m_filter.append(QStringList{ "origin", "roguanglengzi", "lengbaipi", "weibaolvjing", "qingtouguanggan", "bailiang1", "fennen1", "xiaoqingxin1", "lengsediao1", "nuansediao1", "fushi_cc", "fushi_nc", "fushi_nn", "hanxiqingyang", "fashi_fenwu"});
+    m_filter.append(QStringList{ "0", "40", "40", "40", "40", "40", "40", "40", "40", "40", "40", "40", "40", "40", "40"});    //绿幕
     m_greenScreen.append(QStringList{ "相似度", "平滑", "祛色度"});
     m_greenScreen.append(QStringList{ "tolerance", "smooth", "transparency"});
     m_greenScreen.append(QStringList{ "chroma_thres", "chroma_thres_T", "alpha_L"});
@@ -105,6 +110,7 @@ UIBridge::UIBridge()
     m_tempCustomMakeup.append(QStringList{ "粉底", "makeup_foundation_color", "makeup_intensity_foundation", "100", "-1", "-1"});
     m_tempCustomMakeup.append(QStringList{ "高亮", "makeup_highlight_color", "makeup_intensity_highlight", "100", "-1", "-1"});
     m_tempCustomMakeup.append(QStringList{ "口红", "makeup_lip_color", "makeup_intensity_lip", "100", "-1", "-1"});
+    m_tempCustomMakeup.append(QStringList{ "双眼皮", "tex_double_eyelid", "makeup_intensity_double_eyelid", "100", "-1", "-1"});
     readCustomMakeup();
     //保存一份默认,一键卸妆用
     m_defaultCustomMakeup = m_customMakeup;
@@ -118,6 +124,17 @@ UIBridge::UIBridge()
     readStyleRecommendation();
     m_styleRecommendationName = QStringList{"QiZhi", "XueJie", "ZhiYa", "DanYan", "ZhiGan", "HanGuoXueMei", "AiLing", "YuanSheng", "JingDian", "NvShen", "NanShen", "baikaishui", "hunxuebaby", "tianxinpai"};
     m_styleRecommendationIndex = m_styleRecommendationParam.mNameList.indexOf("BeautyParam");
+    if (m_styleRecommendationIndex >= 0) {
+        const QStringList styleValues = m_styleRecommendationParam.mBeautyFace.at(m_styleRecommendationIndex).toStringList();
+        QStringList values = m_beautyFace.at(3).toStringList();
+        // Keep saved user settings and seed only parameters absent from older files.
+        for (int i = m_userBeautyFaceCount; i < values.size(); ++i) values[i] = styleValues.value(i, "0");
+        m_beautyFace.replace(3, values);
+        m_styleRecommendationParam.mBeautyFace.replace(m_styleRecommendationIndex, values);
+        if (!m_hasUserFaceSlimType) m_faceSlimType = m_styleRecommendationParam.mFaceSlimType.at(m_styleRecommendationIndex);
+        m_styleRecommendationParam.mFaceSlimType.replace(m_styleRecommendationIndex, m_faceSlimType);
+        m_bSaveStyleRecommendation = true;
+    }
     QStringList strList;
     m_gsKeyColor = strList;
     emit updateGSPreviewRect(float(m_gsStart.x()), float(m_gsStart.y()), float(m_gsStart.x() + m_gsSize.x()), float(m_gsStart.y() + m_gsSize.y()));
@@ -202,6 +219,10 @@ void UIBridge::readCategoryBundle()
             {
                 tempList.append(list.at(j).fileName().split(".").at(0));
             }
+            // Keep saved indices; QML displays blur after the add-background button.
+            if (i == BundleCategory::BackgroundSegmentation && tempList.removeAll("background_blur") > 0) {
+                tempList.append("background_blur");
+            }
             m_categoryBundles.append(tempList);
         }
         else
@@ -241,13 +262,13 @@ void UIBridge::readCustomMakeup()
         return;
     }
     QJsonObject jsonObject = document.object();
-    int index = 0;
-    for(auto it = jsonObject.begin(); it != jsonObject.end(); it++)
+    const QStringList categoryKeys = { "CMBlush", "CMContour", "CMEyeBrow", "CMEyeLash", "CMEyeLashWocan", "CMEyeLiner", "CMEyePupil", "CMEyeShadow", "CMFoundation", "CMHighLight", "CMLip", "CMDoubleEyelid" };
+    for(int index = 0; index < categoryKeys.size(); ++index)
     {
         QList<QVariant> tempList;
         tempList.append(m_tempCustomMakeup.at(index));
-        index++;
-        QJsonArray array = it->toArray();
+        QJsonArray array = jsonObject.value(categoryKeys[index]).toArray();
+        if (array.isEmpty()) { m_customMakeup.append(tempList); continue; }
         QJsonObject mainObj = array.at(0).toObject();
         if(mainObj.contains("types")){
             QString bundle = mainObj["bundle"].toString();
@@ -327,6 +348,8 @@ void UIBridge::readStyleRecommendation()
         QJsonArray array = it->toArray();
         for(int j = 0; j < array.size(); j++){
             QJsonObject tempobj = array.at(j).toObject();
+            m_styleRecommendationParam.mFaceSlimTypeDefault.append(qBound(0, tempobj.value("FaceSlimTypeDefault").toInt(), 3));
+            m_styleRecommendationParam.mFaceSlimType.append(qBound(0, tempobj.value("FaceSlimType").toInt(), 3));
             if(tempobj.contains("BeautyLevelDefault")){
                 QJsonArray temparray = tempobj["BeautyLevelDefault"].toArray();
                 QStringList tempList;
@@ -396,6 +419,8 @@ void UIBridge::saveStyleRecommendation()
         object["ShapeLevel"] = temparray4;
         object["EyePupilLevelDefault"] = templist2.value(3).toInt();
         object["EyePupilLevel"] = templist4.value(3).toInt();
+        object["FaceSlimTypeDefault"] = m_styleRecommendationParam.mFaceSlimTypeDefault.at(i);
+        object["FaceSlimType"] = m_styleRecommendationParam.mFaceSlimType.at(i);
         object["FilterLevel"] = m_styleRecommendationParam.mFilterLevel.at(i);
         object["MakeUpIntensity"] = m_styleRecommendationParam.mMakeUpIntensity.at(i);
         if(m_styleRecommendationParam.mBeautyFilterIdx.at(i) >= 0){
@@ -614,7 +639,8 @@ void UIBridge::setARFunction(bool ar){
         }
         //如果是自定义背景分割重新播放视频
         if(m_selectCategory == BundleCategory::BackgroundSegmentation){
-            if(m_categoryBundles.at(BundleCategory::BackgroundSegmentation).toStringList().length() == 10 && (m_selectCategoryIndex == 1 || m_selectCategoryIndex == 0)){
+            const QString selectedBackground = m_categoryBundles.at(BundleCategory::BackgroundSegmentation).toStringList().value(m_selectCategoryIndex);
+            if(selectedBackground == "bg_segment" || selectedBackground == "bg_seg_shot"){
                 m_bgsVideoMediaPlayer.play();
             }
         }
@@ -624,10 +650,8 @@ void UIBridge::setARFunction(bool ar){
             fuSetMaxFaces(1);
         }else if(m_selectCategory == BundleCategory::BackgroundSegmentation){
             //boyfrind的3个单人脸
-            int length = m_categoryBundles.at(BundleCategory::BackgroundSegmentation).toStringList().length();
-            if(length == 9 && m_selectCategoryIndex < 4){
-                fuSetMaxFaces(1);
-            }else if(m_selectCategoryIndex < 5 && m_selectCategoryIndex > 1){
+            const QString selectedBackground = m_categoryBundles.at(BundleCategory::BackgroundSegmentation).toStringList().value(m_selectCategoryIndex);
+            if(selectedBackground == "boyfriend1" || selectedBackground == "boyfriend2" || selectedBackground == "boyfriend3"){
                 fuSetMaxFaces(1);
             }
         }else if(m_selectCategory == BundleCategory::ItemJingpin){
@@ -774,8 +798,12 @@ void UIBridge::readUserConfig()
                 m_beautySkin.replace(3, mergeConfigValues(jsonObject["BeautySkin"].toString().split(","), m_defaultBeautySkin.toStringList()));
             }
             if(jsonObject.contains("BeautyFace")){
-                m_beautyFace.replace(3, mergeConfigValues(jsonObject["BeautyFace"].toString().split(","), m_defaultBeautyFace.toStringList()));
+                const QStringList saved = jsonObject["BeautyFace"].toString().split(",");
+                m_userBeautyFaceCount = saved.size();
+                m_beautyFace.replace(3, mergeConfigValues(saved, m_defaultBeautyFace.toStringList()));
             }
+            m_hasUserFaceSlimType = jsonObject.contains("FaceSlimType");
+            m_faceSlimType = qBound(0, jsonObject.value("FaceSlimType").toInt(), 3);
             if(jsonObject.contains("BeautyBody")){
                 m_beautyBody.replace(3, mergeConfigValues(jsonObject["BeautyBody"].toString().split(","), m_defaultBeautyBody.toStringList()));
             }
@@ -783,10 +811,10 @@ void UIBridge::readUserConfig()
                 m_greenScreen.replace(3, jsonObject["GreenScreen"].toString().split(","));
             }
             if(jsonObject.contains("FilterIndex")){
-                m_filterIndex = jsonObject["FilterIndex"].toInt();
+                m_filterIndex = qBound(0, jsonObject["FilterIndex"].toInt(), m_filter.at(0).toStringList().size() - 1);
             }
             if(jsonObject.contains("Filter")){
-                m_filter.replace(2, jsonObject["Filter"].toString().split(","));
+                m_filter.replace(2, mergeConfigValues(jsonObject["Filter"].toString().split(","), m_filter.at(2).toStringList()));
             }
             if(jsonObject.contains("SelectCategory")){
                 m_selectCategory = jsonObject["SelectCategory"].toInt();
@@ -825,6 +853,7 @@ void UIBridge::readUserConfig()
             }
             if(jsonObject.contains("CustomMakeup")){
                 m_userCustomMakeup = jsonObject["CustomMakeup"].toString().split(",");
+                while (m_userCustomMakeup.size() < m_customMakeup.size() * 2) m_userCustomMakeup.append("-1");
             }
             if(jsonObject.contains("GSKeyColors")){
                 QStringList strList;
@@ -912,6 +941,7 @@ void UIBridge::saveUserConfig(bool flag)
             //保存参数值
             jsonObject["BeautySkin"] = m_beautySkin.at(3).toStringList().join(",");
             jsonObject["BeautyFace"] = m_beautyFace.at(3).toStringList().join(",");
+            jsonObject["FaceSlimType"] = m_faceSlimType;
             jsonObject["BeautyBody"] = m_beautyBody.at(3).toStringList().join(",");
             jsonObject["GreenScreen"] = m_greenScreen.at(3).toStringList().join(",");
             jsonObject["FilterIndex"] = m_filterIndex;
@@ -1219,6 +1249,18 @@ void UIBridge::nonuseProps()
     }
 }
 
+void UIBridge::setFaceSlimType(int type)
+{
+    if (type < 0 || type >= 4 || type == m_faceSlimType) return;
+    m_faceSlimType = type;
+    Nama *nama = MainClass::getInstance()->m_nama;
+    namaFuItemSetParamd(nama->m_BeautyHandles, m_beautyFace, 0, false);
+    m_styleRecommendationParam.mFaceSlimType.replace(m_styleRecommendationIndex, type);
+    saveStyleRecommendation();
+    emit faceSlimTypeChanged();
+    emit updateBeautyFaceParam();
+}
+
 void UIBridge::updateItemParam(int item, int index, QString value)
 {
     Nama *nama = MainClass::getInstance()->m_nama;
@@ -1279,18 +1321,23 @@ void UIBridge::resetItemParam(int item)
         break;
     case BeautyFace:
         m_beautyFace.replace(3, m_styleRecommendationParam.mBeautyFaceDefault.at(m_styleRecommendationIndex));
+        m_faceSlimType = m_styleRecommendationParam.mFaceSlimTypeDefault.at(m_styleRecommendationIndex);
+        m_styleRecommendationParam.mBeautyFace.replace(m_styleRecommendationIndex, m_beautyFace.at(3));
+        m_styleRecommendationParam.mFaceSlimType.replace(m_styleRecommendationIndex, m_faceSlimType);
         for(int i = 0 ; i < m_beautyFace.at(0).toStringList().size(); i++){
             namaFuItemSetParamd(nama->m_BeautyHandles, m_beautyFace, i, false);
         }
         emit updateBeautyFaceParam();
+        emit faceSlimTypeChanged();
+        saveStyleRecommendation();
         break;
     case BeautyBody:
-        m_flagARBody = false;
-        MainClass::getInstance()->m_nama->changeRenderList(RENDER_AR);
         m_beautyBody.replace(3, m_defaultBeautyBody);
         for(int i = 0 ; i < m_beautyBody.at(0).toStringList().size(); i++){
             namaFuItemSetParamd(nama->m_BodyShapeHandle, m_beautyBody, i, false);
         }
+        checkBodyParam();
+        emit updateBeautyBodyParam();
         break;
     case ItemGreenScreen:
         m_greenScreen.replace(3, m_defaultGreenScreen);
@@ -1310,10 +1357,12 @@ void UIBridge::setFilter(QString value)
 }
 
 void UIBridge::resetFilterIndex(int index) {
+    if (index < 0 || index >= m_filter.at(0).toStringList().size()) return;
     m_filterIndex = index;
     Nama *nama = MainClass::getInstance()->m_nama;
     //qDebug()<<"+++++++"<<m_filter.at(1).toStringList()[index];
     nama->itemSetParams(nama->m_BeautyHandles, "filter_name", m_filter.at(1).toStringList()[index].toStdString());
+    emit filterIndexChanged();
 }
 
 void UIBridge::setCustomMakeupValue(int index, QString value)
@@ -1898,6 +1947,12 @@ void UIBridge::namaFuItemSetParamd(int handle, QList<QVariant> &valueList, int i
     Nama *nama = MainClass::getInstance()->m_nama;
     QString name = valueList[2].toStringList().at(index);
     double dValue = valueList[3].toStringList().at(index).toDouble();
+    if (&valueList == &m_beautyFace && index == 0) {
+        for (int type = 0; type < 4; ++type) {
+            nama->itemSetParamd(handle, kFaceSlimParamName[type], type == m_faceSlimType ? dValue / 100.0 : 0.0);
+        }
+        return;
+    }
     if(flag){
         //按钮选项
         nama->itemSetParamd(handle, name.toStdString(), dValue);
@@ -2087,6 +2142,8 @@ void UIBridge::updateStyleRecommendation(int index)
     m_styleRecommendationIndex = index;
     m_beautySkin.replace(3, m_styleRecommendationParam.mBeautySkin.at(index));
     m_beautyFace.replace(3, m_styleRecommendationParam.mBeautyFace.at(index));
+    m_faceSlimType = m_styleRecommendationParam.mFaceSlimType.at(index);
+    emit faceSlimTypeChanged();
     for(int i = 0 ; i < m_beautySkin.at(0).toStringList().size(); i++){
         if(i <= 1 || i == 6){
             namaFuItemSetParamd(nama->m_BeautyHandles, m_beautySkin, i, true);
